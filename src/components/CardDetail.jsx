@@ -15,10 +15,8 @@ const getOwners = (s) => s.assignees ?? (s.assignee ? [s.assignee] : []);
 
 const findMember = (id) => MEMBERS.find((m) => m.id === id);
 
-/* =========================================================
-   MEMBERS DIALOG (หน้าต่างเลือกผู้รับผิดชอบงานย่อย)
-   แสดงเฉพาะคนที่รับผิดชอบงานนี้เท่านั้น
-========================================================= */
+/* MEMBERS DIALOG (หน้าต่างเลือกผู้รับผิดชอบงานย่อย)
+   แสดงเฉพาะคนที่รับผิดชอบงานนี้เท่านั้น */
 function MembersDialog({ members, selected, onClose, onSave }) {
   const [draft, setDraft] = useState(selected);
 
@@ -88,9 +86,7 @@ function MembersDialog({ members, selected, onClose, onSave }) {
   );
 }
 
-/* =========================================================
-   CARD DETAIL MODAL (หน้ารายละเอียดงานที่สร้างแล้ว)
-========================================================= */
+/* CARD DETAIL MODAL (หน้ารายละเอียดงานที่สร้างแล้ว) */
 export default function CardDetail({ columnTitle, card, onCancel, onSave }) {
   const fileInputRef = useRef(null);
   const startDate = card.startDate || toKey(new Date());
@@ -153,7 +149,7 @@ export default function CardDetail({ columnTitle, card, onCancel, onSave }) {
     setOpenPanel(openPanel === id ? null : id);
   };
 
-  // ---------- งานย่อย ----------
+  // งานย่อย 
   const addSubtask = () => {
     const text = subtaskInput.trim();
     if (!text) return;
@@ -171,7 +167,7 @@ export default function CardDetail({ columnTitle, card, onCancel, onSave }) {
 
   const doneCount = subtasks.filter((s) => s.done).length;
 
-  // ---------- ผู้รับผิดชอบ / ไฟล์ / ความคิดเห็น ----------
+  //  ผู้รับผิดชอบ / ไฟล์ / ความคิดเห็น 
   const toggleAssignee = (id) => {
     const removing = assignees.includes(id);
     setAssignees((prev) => (removing ? prev.filter((a) => a !== id) : [...prev, id]));
@@ -383,7 +379,7 @@ export default function CardDetail({ columnTitle, card, onCancel, onSave }) {
               <input ref={fileInputRef} type="file" multiple hidden onChange={handleFiles} />
             </div>
 
-            {/* ===== หัวข้อที่ 2: ลิสต์งานย่อย ===== */}
+            {/* หัวข้อที่ 2: ลิสต์งานย่อย */}
             <div className="flex items-end justify-between mt-[28px] mb-[10px]">
               <h3 className="text-black text-[22px] font-bold leading-none">ลิสต์งานย่อย</h3>
               {subtasks.length > 0 && (

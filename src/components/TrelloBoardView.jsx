@@ -65,7 +65,7 @@ export default function TrelloBoardView({ assignment, onBack }) {
     setOpenCard(null);
   };
 
-  // ===== ลากการ์ดเพื่อย้ายสถานะ (HTML5 Drag & Drop) =====
+  // ลากการ์ดเพื่อย้ายสถานะ HTML5 Drag & Drop
   const [dragging, setDragging] = useState(null); // { cardId, fromColumnId }
   const [dragOver, setDragOver] = useState(null); // { columnId, cardId|null }
 
@@ -101,7 +101,7 @@ export default function TrelloBoardView({ assignment, onBack }) {
     endDrag();
   };
 
-  // ===== เพิ่มลิสต์ (คอลัมน์) ใหม่แบบ Trello =====
+  // เพิ่มลิสต์ (คอลัมน์) ใหม่แบบ Trello 
   const [isAddingList, setIsAddingList] = useState(false);
   const [newListTitle, setNewListTitle] = useState('');
   const boardScrollRef = useRef(null);
@@ -141,9 +141,7 @@ export default function TrelloBoardView({ assignment, onBack }) {
   return (
     <div className="w-full h-full min-h-0 bg-white font-sans select-none flex flex-col relative overflow-hidden">
 
-      {/* =========================
-          TOP BAR
-      ========================= */}
+      {/* TOP BAR */}
       <div className="h-[84px] bg-[#7C6BAF] px-[34px] flex items-center justify-between shrink-0">
 
         {/* Left side */}
@@ -247,7 +245,6 @@ export default function TrelloBoardView({ assignment, onBack }) {
           </button>
         </div>
       </div>
-
 
 
       {currentView === 'ปฏิทิน' ? (
@@ -464,9 +461,7 @@ export default function TrelloBoardView({ assignment, onBack }) {
         />
       )}
 
-      {/* =========================================
-          GROUP INFO MODAL
-      ========================================= */}
+      {/* GROUP INFO MODAL */}
       {isGroupModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-[700px] bg-white rounded-[24px] shadow-2xl p-[32px] relative flex flex-col">
@@ -544,9 +539,7 @@ export default function TrelloBoardView({ assignment, onBack }) {
       )}
 
 
-      {/* =========================================
-          SHARE MODAL
-      ========================================= */}
+      {/* SHARE MODAL */}
       {isShareModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-[500px] bg-white rounded-[24px] shadow-2xl p-[28px] relative flex flex-col">

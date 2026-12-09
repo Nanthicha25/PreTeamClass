@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { MousePointer2, Shapes, Type, PenTool, MessageCircleMore } from 'lucide-react';
 
-// เครื่องมือในแถบด้านซ้าย (เรียงตามภาพต้นแบบ)
+// เครื่องมือในแถบด้านซ้าย
 const TOOLS = [
   { id: 'select', icon: MousePointer2, title: 'เลือก/ย้าย' },
   { id: 'shape', icon: Shapes, title: 'เพิ่มกล่องความคิด' },
@@ -27,7 +27,7 @@ export default function MindMapView() {
   const [selectedId, setSelectedId] = useState(null);
   const [editingId, setEditingId] = useState(null);
 
-  // ลบรายการที่เลือกด้วยปุ่ม Delete / Backspace (ไม่ลบตอนกำลังพิมพ์)
+  // ลบรายการที่เลือกด้วยปุ่ม Delete / Backspace
   useEffect(() => {
     const onKeyDown = (e) => {
       if (editingId) return;
@@ -46,7 +46,7 @@ export default function MindMapView() {
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
   };
 
-  // ---------- Canvas events ----------
+  // Canvas events 
   const handleCanvasPointerDown = (e) => {
     if (e.target.closest('[data-toolbar]') || e.target.closest('[data-node]')) return;
     const { x, y } = getPoint(e);
@@ -96,7 +96,7 @@ export default function MindMapView() {
     dragRef.current = null;
   };
 
-  // ---------- Node events ----------
+  // Node events 
   const handleNodePointerDown = (e, node) => {
     if (activeTool !== 'select' || editingId === node.id) return;
     e.stopPropagation();
@@ -118,7 +118,7 @@ export default function MindMapView() {
     }
   };
 
-  // ---------- Style ----------
+  // Style 
   const nodeStyle = {
     shape: 'bg-[#E8E3F5] border-2 border-[#7C6BAF] rounded-[16px] px-[16px] py-[8px] min-w-[90px] text-center',
     text: 'px-[4px] py-[2px]',

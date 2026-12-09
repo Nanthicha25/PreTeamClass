@@ -1,5 +1,6 @@
 import React from 'react';
 import { Menu, Plus } from 'lucide-react';
+import UserMenu from './UserMenu';
 
 export default function Navbar({ onToggleSidebar }) {
   return (
@@ -24,9 +25,7 @@ export default function Navbar({ onToggleSidebar }) {
         >
           <Plus className="w-6 h-6" />
         </button>
-        <div className="w-11 h-11 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shadow-sm">
-          N
-        </div>
+        <UserMenu />
       </div>
     </header>
   );

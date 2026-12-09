@@ -233,9 +233,7 @@ export function DatesDialog({ initial, startDate, onClose, onSave })  {
   );
 }
 
-/* =========================================================
-   ADD CARD MODAL
-========================================================= */
+/* ADD CARD MODAL */
 export default function AddCard({ columnTitle, onCancel, onSubmit }) {
   const fileInputRef = useRef(null);
 

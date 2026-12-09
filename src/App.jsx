@@ -1,18 +1,49 @@
 import React, { useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import ClassCard from './components/ClassCard';
 import AssignmentsView from './components/AssignmentsView';
 import ClassDetailView from './components/Classdetailview';
+import TeachingSubjectsView from './components/TeachingSubjectsView';
+import TeacherClassDetailView from './components/TeacherClassDetailView';
+import LoginPage from './components/auth/LoginPage';
+import ResetPasswordPage from './components/auth/ResetPasswordPage';
+import { useAuth, AuthProvider } from './context/AuthContext';
+
+// ตัวคุมสิทธิ์: เลือกหน้าตามสถานะการล็อกอิน
+function AppGate() {
+  const { session, loading, isRecovery } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="h-screen flex items-center justify-center bg-gray-50 text-blue-600">
+        <Loader2 size={32} className="animate-spin" aria-label="กำลังโหลด" />
+      </div>
+    );
+  }
+  if (isRecovery) return <ResetPasswordPage />;
+  if (!session) return <LoginPage />;
+  return <MainApp />;
+}
+
 
 export default function App() {
+  return (
+    <AuthProvider>
+      <AppGate />
+    </AuthProvider>
+  );
+}
+
+// โค้ดเดิมของหน้าหลัก ย้ายมาอยู่ในคอมโพเนนต์นี้ (ไม่ได้แก้ตรรกะ)
+function MainApp() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [teachingOpen, setTeachingOpen] = useState(false);
   const [classesOpen, setClassesOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState('home');
-  const [selectedSubject, setSelectedSubject] = useState(null); // รายวิชาที่กดเข้าไปดู
+  const [selectedSubject, setSelectedSubject] = useState(null);
 
-  // เปลี่ยนเมนูจาก Sidebar แล้วให้ออกจากหน้ารายวิชาด้วย
   const handleSelectMenu = (menu) => {
     setSelectedSubject(null);
     setActiveMenu(menu);
@@ -24,7 +55,7 @@ export default function App() {
       title: 'Subject2',
       room: 'ห้อง',
       instructor: 'ชื่ออาจารย์',
-      dueDate: 'ครบกำหนด วันเสาร์ 23:59 - ทดลอง',
+      dueDate: 'ครบกำหนด วันเสาร์ 23:59 - งาน',
       avatar: 'P',
       avatarBg: 'bg-purple-600',
       headerBg: 'from-blue-400 to-teal-400'
@@ -42,17 +73,15 @@ export default function App() {
   ]);
 
   return (
-    // 1. ล็อกความสูงหน้าจอเต็มพอดี และซ่อน scrollbar นอกกรอบ
     <div className="h-screen flex flex-col overflow-hidden bg-gray-50 font-sans text-gray-800">
-      
-      {/* 2. Navbar อยู่บนสุดตลอดเวลา */}
+
+      {/* Navbar (ใส่ <UserMenu /> ไว้ด้านขวาของ Navbar) */}
       <Navbar onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
 
-      {/* 3. ส่วนด้านล่างแบ่งเป็น Sidebar และ เนื้อหา */}
       <div className="flex-1 flex overflow-hidden">
-        
+
         {/* Sidebar */}
-        <Sidebar 
+        <Sidebar
           isSidebarOpen={isSidebarOpen}
           setIsSidebarOpen={setIsSidebarOpen}
           activeMenu={activeMenu}
@@ -62,12 +91,21 @@ export default function App() {
           classesOpen={classesOpen}
           setClassesOpen={setClassesOpen}
           subjects={subjects}
+          onSelectSubject={(sub) => {
+            setActiveMenu('home');
+            setSelectedSubject(sub);
+          }}
         />
 
-        {/* 4. Main Content (ให้ Scroll เฉพาะส่วนนี้ ส่วน Navbar และ Sidebar จะนิ่งอยู่กับที่) */}
+        {/* Main Content */}
         <main className="flex-1 overflow-y-auto bg-white">
-          {activeMenu === 'home' && selectedSubject && (
+
+          {selectedSubject && activeMenu === 'home' && (
             <ClassDetailView subject={selectedSubject} />
+          )}
+
+          {selectedSubject && activeMenu === 'teaching' && (
+            <TeacherClassDetailView subject={selectedSubject} />
           )}
 
           {activeMenu === 'home' && !selectedSubject && (
@@ -80,11 +118,20 @@ export default function App() {
             </div>
           )}
 
-          {activeMenu === 'assignments' && (
+          {activeMenu === 'assignments' && !selectedSubject && (
             <AssignmentsView />
           )}
 
-          {activeMenu !== 'home' && activeMenu !== 'assignments' && (
+          {activeMenu === 'teaching' && !selectedSubject && (
+            <TeachingSubjectsView
+              onSubjectClick={(sub) => setSelectedSubject(sub)}
+            />
+          )}
+
+          {activeMenu !== 'home' &&
+           activeMenu !== 'assignments' &&
+           activeMenu !== 'teaching' &&
+           !selectedSubject && (
             <div className="max-w-7xl mx-auto text-center py-20 text-gray-400">
               <h2 className="text-xl font-medium">หน้านี้กำลังอยู่ในระหว่างพัฒนา</h2>
             </div>

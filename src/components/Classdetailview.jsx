@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import AssignmentDetailView from './AssignmentDetailView'; 
 import {
   MoreVertical,
   MessageSquare,
@@ -18,18 +19,18 @@ const TABS = [
   { key: 'people', label: 'บุคคล' },
 ];
 
-
 const CLASSWORK = [
   { id: 'w1', title: 'งาน', subtitle: 'งานเดี่ยว', soon: 'วันเสาร์ - 23:59', due: '25 ก.ค. 23:59', topic: 'ไม่มีหัวข้อ' },
   { id: 'w2', title: 'โปรเจค', subtitle: 'งานกลุ่ม 2 คน', soon: 'วันเสาร์ - 23:59', due: '25 ก.ค. 23:59', topic: 'ไม่มีหัวข้อ' },
 ];
 
-const STUDENTS = [{ id: 's1', name: 'ชื่อนักศึกษา', initial: 'P', bg: 'bg-purple-500' },
-  { id: 's1', name: 'ชื่อนักศึกษา', initial: 'N', bg: 'bg-blue-500' },
-  { id: 's1', name: 'ชื่อนักศึกษา', initial: 'A', bg: 'bg-pink-500' }
+const STUDENTS = [
+  { id: 's1', name: 'ชื่อนักศึกษา', initial: 'P', bg: 'bg-purple-500' },
+  { id: 's2', name: 'ชื่อนักศึกษา', initial: 'N', bg: 'bg-blue-500' },
+  { id: 's3', name: 'ชื่อนักศึกษา', initial: 'A', bg: 'bg-pink-500' }
 ];
 
-
+/* โพสต์ธรรมดา */
 function PostCard({ post, instructor, avatar, avatarBg }) {
   const [comments, setComments] = useState(post.comments || []);
   const [isCommenting, setIsCommenting] = useState(false);
@@ -111,28 +112,54 @@ function PostCard({ post, instructor, avatar, avatarBg }) {
   );
 }
 
-/* =========================
-   แท็บ 1: ฟอรัม
-========================= */
-function ForumTab({ subject, onSeeAll }) {
+/* โพสต์ประกาศงาน */
+function AssignmentCard({ post, instructor, onClick }) {
+  return (
+    <div
+      onClick={onClick}
+      className="bg-[#F1F6FD] rounded-2xl py-4 px-5 flex items-center justify-between cursor-pointer hover:brightness-95 transition-all"
+    >
+      <div className="flex items-center gap-4">
+        <div className="w-[44px] h-[44px] rounded-full bg-gray-200 flex items-center justify-center shrink-0">
+          <ClipboardList className="w-[22px] h-[22px] text-gray-700" />
+        </div>
+        <div className="leading-tight">
+          <p className="text-[16px] text-gray-900 font-medium">
+            {instructor} โพสต์งานใหม่แล้ว: {post.title}
+          </p>
+          <p className="text-[13px] text-gray-500 mt-0.5">{post.date}</p>
+        </div>
+      </div>
+      <button 
+        className="p-2 text-gray-600 hover:text-black rounded-full cursor-pointer" 
+        title="ตัวเลือก"
+        onClick={(e) => e.stopPropagation()} 
+      >
+        <MoreVertical className="w-5 h-5" />
+      </button>
+    </div>
+  );
+}
+
+/* แท็บ 1: ฟอรัม */
+function ForumTab({ subject, onSeeAll, onAssignmentClick }) { // รับ onAssignmentClick มาใช้งาน
   const posts = [
-    { id: 'p1', date: '20 ก.ค.', text: 'ทดลองประกาศข่าวสารต่างๆ', comments: [] },
+    { type: 'assignment', id: 'a1', date: '9 ก.ค.', title: 'งาน' },
+    { type: 'announcement', id: 'p1', date: '9 ก.ค.', text: 'ทดลองสร้างประกาศธรรมดา', comments: [] },
   ];
 
   return (
     <div className="max-w-[1000px] mx-auto px-6 py-8">
-      {/* แบนเนอร์ */}
       <div
-        className={`h-[200px] rounded-3xl bg-gradient-to-r ${subject.headerBg} text-white px-10 py-8 flex flex-col`}
+        className={`h-[200px] rounded-3xl bg-gradient-to-r ${subject.headerBg || 'from-blue-400 to-teal-400'} text-white px-10 py-8 flex flex-col`}
       >
-        <div className="!m-0 !text-[48px] !leading-[1.3] !font-light !text-white break-words">
+        <div className="!m-0 !text-[48px] !leading-[1.3] !font-bold !text-white break-words">
           {subject.title}
         </div>
         <p className="!m-0 !text-[22px] !font-semibold !text-white">{subject.room}</p>
       </div>
 
       <div className="mt-8 flex flex-col md:flex-row gap-5 items-start">
-        {/* เร็วๆ นี้ */}
         <div className="w-full md:w-[200px] shrink-0 border-2 border-[#CBE8FB] rounded-2xl p-4">
           <h3 className="text-[20px] font-bold text-black mb-2">เร็วๆ นี้</h3>
           <div className="space-y-1">
@@ -152,37 +179,45 @@ function ForumTab({ subject, onSeeAll }) {
           </div>
         </div>
 
-        {/* ประกาศ */}
         <div className="flex-1 min-w-0 w-full space-y-4">
-          {posts.map((p) => (
-            <PostCard
-              key={p.id}
-              post={p}
-              instructor={subject.instructor}
-              avatar={subject.avatar}
-              avatarBg={subject.avatarBg || 'bg-blue-500'}
-            />
-          ))}
+          {posts.map((p) => {
+            if (p.type === 'assignment') {
+              return (
+                <AssignmentCard
+                  key={p.id}
+                  post={p}
+                  instructor={subject.instructor}
+                  onClick={() => onAssignmentClick && onAssignmentClick(p)} // ส่ง Event การคลิก
+                />
+              );
+            }
+            return (
+              <PostCard
+                key={p.id}
+                post={p}
+                instructor={subject.instructor}
+                avatar={subject.avatar}
+                avatarBg={subject.avatarBg || 'bg-teal-700'}
+              />
+            );
+          })}
         </div>
       </div>
     </div>
   );
 }
 
-/* =========================
-   แท็บ 2: งานในชั้นเรียน
-========================= */
-function ClassworkTab() {
+/* แท็บ 2: งานในชั้นเรียน */
+function ClassworkTab({ onAssignmentClick }) { // รับ onAssignmentClick มาใช้งาน
   const topics = ['ไม่มีหัวข้อ'];
   const [selectedTopic, setSelectedTopic] = useState('all');
   const [isTopicOpen, setIsTopicOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState({}); // { [topic]: true }
+  const [collapsed, setCollapsed] = useState({});
 
   const visibleTopics = selectedTopic === 'all' ? topics : topics.filter((t) => t === selectedTopic);
 
   return (
     <div className="max-w-[900px] mx-auto px-6 py-8">
-      {/* ตัวกรองหัวข้อ */}
       <div className="relative w-[310px] max-w-full">
         <button
           onClick={() => setIsTopicOpen((v) => !v)}
@@ -212,7 +247,6 @@ function ClassworkTab() {
         )}
       </div>
 
-      {/* กลุ่มงานตามหัวข้อ */}
       {visibleTopics.map((topic) => {
         const items = CLASSWORK.filter((w) => w.topic === topic);
         const isCollapsed = collapsed[topic];
@@ -234,7 +268,8 @@ function ClassworkTab() {
               items.map((w) => (
                 <div
                   key={w.id}
-                  className="flex items-center gap-3 py-2 border-b border-gray-400 hover:bg-gray-50 transition"
+                  onClick={() => onAssignmentClick && onAssignmentClick(w)} // ส่ง Event การคลิกเมื่อกดที่งาน
+                  className="flex items-center gap-3 py-2 border-b border-gray-400 hover:bg-gray-50 transition cursor-pointer"
                 >
                   <div className="w-[40px] h-[40px] rounded-full bg-[#1E2D4A] flex items-center justify-center shrink-0">
                     <ClipboardList className="w-[22px] h-[22px] text-white" />
@@ -244,7 +279,11 @@ function ClassworkTab() {
                     <p className="text-[13px] text-gray-700">{w.subtitle}</p>
                   </div>
                   <p className="text-[20px] text-gray-900 whitespace-nowrap">ครบกำหนด {w.due}</p>
-                  <button className="p-1 text-[#1E2D4A] hover:text-black rounded-full cursor-pointer" title="ตัวเลือก">
+                  <button 
+                    className="p-1 text-[#1E2D4A] hover:text-black rounded-full cursor-pointer" 
+                    title="ตัวเลือก"
+                    onClick={(e) => e.stopPropagation()} // ป้องกันบัคคลิกซ้อน
+                  >
                     <MoreVertical className="w-5 h-5" />
                   </button>
                 </div>
@@ -256,9 +295,7 @@ function ClassworkTab() {
   );
 }
 
-/* =========================
-   แท็บ 3: บุคคล
-========================= */
+/* แท็บ 3: บุคคล */
 function PeopleTab({ subject }) {
   const [sortAsc, setSortAsc] = useState(true);
 
@@ -268,7 +305,6 @@ function PeopleTab({ subject }) {
 
   return (
     <div className="max-w-[760px] mx-auto px-6 py-8">
-      {/* อาจารย์ */}
       <h2 className="text-[34px] text-gray-900 pb-1 border-b border-gray-500">อาจารย์</h2>
       <div className="flex items-center gap-4 py-3 border-b border-gray-500">
         <div
@@ -281,7 +317,6 @@ function PeopleTab({ subject }) {
         <span className="text-[18px] text-gray-900">{subject.instructor}</span>
       </div>
 
-      {/* นักเรียน */}
       <div className="mt-12">
         <div className="flex items-end justify-between pb-1 border-b border-gray-500">
           <div className="flex items-center gap-2">
@@ -312,13 +347,21 @@ function PeopleTab({ subject }) {
   );
 }
 
-
 export default function ClassDetailView({ subject }) {
   const [activeTab, setActiveTab] = useState('forum');
+  const [selectedAssignment, setSelectedAssignment] = useState(null);
+
+  if (selectedAssignment) {
+    return (
+      <AssignmentDetailView 
+        assignment={selectedAssignment} 
+        onBack={() => setSelectedAssignment(null)} 
+      />
+    );
+  }
 
   return (
     <div className="w-full min-h-full bg-white">
-      {/* แถบแท็บ */}
       <div className="border-b border-gray-200 bg-white px-8 sticky top-0 z-10">
         <div className="flex gap-[40px]">
           {TABS.map((tab) => {
@@ -341,9 +384,23 @@ export default function ClassDetailView({ subject }) {
         </div>
       </div>
 
-      {activeTab === 'forum' && <ForumTab subject={subject} onSeeAll={() => setActiveTab('classwork')} />}
-      {activeTab === 'classwork' && <ClassworkTab />}
-      {activeTab === 'people' && <PeopleTab subject={subject} />}
+      {activeTab === 'forum' && (
+        <ForumTab 
+          subject={subject} 
+          onSeeAll={() => setActiveTab('classwork')} 
+          onAssignmentClick={(post) => setSelectedAssignment(post)} 
+        />
+      )}
+      
+      {activeTab === 'classwork' && (
+        <ClassworkTab 
+          onAssignmentClick={(work) => setSelectedAssignment(work)} 
+        />
+      )}
+
+      {activeTab === 'people' && (
+        <PeopleTab subject={subject} />
+      )}
     </div>
   );
 }
