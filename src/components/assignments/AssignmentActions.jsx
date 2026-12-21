@@ -95,7 +95,7 @@ export default function AssignmentActions({
       await onCreateBoard?.({
         linkedAssignmentId: linkedAssignmentId || null,
         title: title.trim(),
-        subject: workType === 'group' ? 'รายวิชา: งานกลุ่มที่สร้างเอง' : 'รายวิชา: งานเดี่ยวที่สร้างเอง',
+        subject: null, // ยังไม่มีช่องเลือกวิชาในฟอร์ม จึงไม่ระบุ (ประเภทงานเก็บแยกใน workType)
         dueDate: dueDate ? formatToDDMMYYYY(dueDate) : 'ไม่ระบุกำหนดส่ง',
         dueDateIso: dueDate || null, // yyyy-mm-dd หรือ null สำหรับบันทึกลง DB
         workType,
