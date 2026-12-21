@@ -1,7 +1,7 @@
 import { supabase } from './supabaseClient';
 import { EMPTY_DEPENDENCIES } from './boardConstants';
 
-// ---- แปลงระหว่างแถวในฐานข้อมูล กับรูปแบบการ์ดที่ UI ใช้ ----
+// แปลงระหว่างแถวในฐานข้อมูล กับรูปแบบการ์ดที่ UI ใช้ 
 function rowToCard(r) {
   const hasDeps = r.dependencies && Object.keys(r.dependencies).length > 0;
   return {
@@ -39,7 +39,7 @@ const check = ({ data, error }) => {
   return data;
 };
 
-// ---- บอร์ด ----
+//บอร์ด 
 export async function getOrCreateBoard(key, name) {
   const data = check(await supabase.rpc('get_or_create_board', { p_key: key, p_name: name }));
   return Array.isArray(data) ? data[0] : data;
@@ -90,7 +90,7 @@ export async function fetchColumns(boardId) {
   }));
 }
 
-// ---- ลิสต์ ----
+//ลิสต์ 
 export async function insertColumn(boardId, col) {
   check(
     await supabase.from('board_columns').insert({
@@ -107,7 +107,7 @@ export async function deleteColumn(columnId) {
   check(await supabase.from('board_columns').delete().eq('id', columnId));
 }
 
-// ---- การ์ด ----
+//การ์ด 
 export async function insertCard(boardId, columnId, card) {
   check(
     await supabase.from('board_cards').insert({
