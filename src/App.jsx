@@ -1,23 +1,24 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import Navbar from './components/Navbar';
-import Sidebar from './components/Sidebar';
-import ClassCard from './components/ClassCard';
-import AssignmentsView from './components/AssignmentsView';
-import ClassDetailView from './components/Classdetailview';
-import TeachingSubjectsView from './components/TeachingSubjectsView';
-import TeacherClassDetailView from './components/TeacherClassDetailView';
+import Navbar from './components/layout/Navbar';
+import Sidebar from './components/layout/Sidebar';
+import ClassCard from './components/classroom/ClassCard';
+import AssignmentsView from './components/assignments/AssignmentsView';
+import ClassDetailView from './components/classroom/Classdetailview';
+import TeachingSubjectsView from './components/classroom/TeachingSubjectsView';
+import TeacherClassDetailView from './components/classroom/TeacherClassDetailView';
 import LoginPage from './components/auth/LoginPage';
 import ResetPasswordPage from './components/auth/ResetPasswordPage';
-import { useAuth, AuthProvider } from './context/AuthContext';
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
 
-// ตัวคุมสิทธิ์: เลือกหน้าตามสถานะการล็อกอิน
+// เลือกหน้าตามสถานะการล็อกอิน
 function AppGate() {
   const { session, loading, isRecovery } = useAuth();
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-gray-50 text-blue-600">
+      <div className="h-dvh flex items-center justify-center bg-gray-50 text-blue-600">
         <Loader2 size={32} className="animate-spin" aria-label="กำลังโหลด" />
       </div>
     );
@@ -36,13 +37,21 @@ export default function App() {
   );
 }
 
-// โค้ดเดิมของหน้าหลัก ย้ายมาอยู่ในคอมโพเนนต์นี้ (ไม่ได้แก้ตรรกะ)
 function MainApp() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  // เปิดเข้ามา: ถ้าจอกว้างให้กางเมนู (true) ถ้ามือถือให้พับเหลือแต่ไอคอน (false)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => window.innerWidth >= 768);
   const [teachingOpen, setTeachingOpen] = useState(false);
   const [classesOpen, setClassesOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState('home');
   const [selectedSubject, setSelectedSubject] = useState(null);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsSidebarOpen(window.innerWidth >= 768);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const handleSelectMenu = (menu) => {
     setSelectedSubject(null);
@@ -72,10 +81,11 @@ function MainApp() {
     }
   ]);
 
-  return (
-    <div className="h-screen flex flex-col overflow-hidden bg-gray-50 font-sans text-gray-800">
 
-      {/* Navbar (ใส่ <UserMenu /> ไว้ด้านขวาของ Navbar) */}
+  return (
+    <div className="h-dvh flex flex-col overflow-hidden bg-gray-50 font-sans text-gray-800">
+
+      {/* Navbar */}
       <Navbar onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} />
 
       <div className="flex-1 flex overflow-hidden">
@@ -110,7 +120,7 @@ function MainApp() {
 
           {activeMenu === 'home' && !selectedSubject && (
             <div className="p-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,260px)] gap-6">
                 {subjects.map((sub) => (
                   <ClassCard key={sub.id} subject={sub} onClick={() => setSelectedSubject(sub)} />
                 ))}

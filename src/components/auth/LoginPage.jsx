@@ -3,12 +3,35 @@ import {
   Mail, Lock, User, Eye, EyeOff, ArrowLeft, Loader2, CheckCircle2, AlertCircle,
 } from 'lucide-react';
 import AuthLayout from './AuthLayout';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { validateEmail, validatePassword, friendlyAuthError } from '../../lib/authHelpers';
 
 const inputBase =
-  'w-full rounded-lg border bg-white pl-10 pr-3 py-2.5 text-sm placeholder:text-gray-400 ' +
-  'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500';
+  'w-full rounded-xl border bg-slate-50/50 pl-10 pr-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 ' +
+  'transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600';
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+      />
+      <path
+        fill="#34A853"
+        d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+      />
+    </svg>
+  );
+}
 
 function TextField({ id, label, icon: Icon, error, ...props }) {
   return (
@@ -76,7 +99,7 @@ export function PrimaryButton({ loading, children, ...props }) {
   return (
     <button
       disabled={loading}
-      className="w-full flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium py-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-medium py-2.5 shadow-sm shadow-blue-600/20 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
       {...props}
     >
       {loading && <Loader2 size={18} className="animate-spin" />}
@@ -98,7 +121,8 @@ function BackLink({ onClick, children }) {
 }
 
 export default function LoginPage() {
-  const { signIn, signUp, resendConfirmation, sendPasswordReset } = useAuth();
+  // เพิ่ม signInWithGoogle จาก AuthContext
+  const { signIn, signUp, signInWithGoogle, resendConfirmation, sendPasswordReset } = useAuth();
 
   // mode: login | register | forgot | check-email | reset-sent
   const [mode, setMode] = useState('login');
@@ -108,6 +132,7 @@ export default function LoginPage() {
   const [notice, setNotice] = useState('');
   const [needsConfirm, setNeedsConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
@@ -131,6 +156,21 @@ export default function LoginPage() {
     setForm((f) => ({ ...f, password: '', confirm: '' }));
   };
 
+  const handleGoogleLogin = async () => {
+    if (!signInWithGoogle) {
+      setFormError('ยังไม่ได้ตั้งค่าการเข้าสู่ระบบด้วย Google ใน AuthContext');
+      return;
+    }
+    setGoogleLoading(true);
+    setFormError('');
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setFormError(friendlyAuthError(err));
+      setGoogleLoading(false);
+    }
+  };
+
   const handleLogin = async () => {
     const errs = {};
     if (!form.email.trim()) errs.email = 'กรุณากรอกอีเมล';
@@ -140,7 +180,6 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await signIn(form);
-      // สำเร็จ: AuthContext อัปเดต session แล้ว App จะพาไปหน้าหลักเอง
     } catch (err) {
       if (err.code === 'email_not_confirmed') setNeedsConfirm(true);
       setFormError(friendlyAuthError(err));
@@ -219,7 +258,7 @@ export default function LoginPage() {
 
   const onSubmit = (e) => {
     e.preventDefault();
-    if (loading) return;
+    if (loading || googleLoading) return;
     if (mode === 'login') handleLogin();
     else if (mode === 'register') handleRegister();
     else if (mode === 'forgot') handleForgot();
@@ -227,7 +266,7 @@ export default function LoginPage() {
 
   const resendLabel = (base) => (cooldown > 0 ? `${base} (รอ ${cooldown} วินาที)` : base);
 
-  // ---------- หน้าแจ้งผล ----------
+  // หน้าแจ้งผล 
   if (mode === 'check-email') {
     return (
       <AuthLayout>
@@ -246,7 +285,7 @@ export default function LoginPage() {
             type="button"
             onClick={handleResend}
             disabled={cooldown > 0 || loading}
-            className="w-full rounded-lg border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-xl border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {resendLabel('ส่งอีเมลอีกครั้ง')}
           </button>
@@ -280,7 +319,7 @@ export default function LoginPage() {
             type="button"
             onClick={handleResendReset}
             disabled={cooldown > 0 || loading}
-            className="w-full rounded-lg border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-xl border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {resendLabel('ส่งลิงก์อีกครั้ง')}
           </button>
@@ -296,9 +335,9 @@ export default function LoginPage() {
     );
   }
 
-  // ---------- ฟอร์ม ----------
+  // ฟอร์ม 
   const titles = {
-    login: ['เข้าสู่ระบบ', 'ยินดีต้อนรับกลับ เข้าสู่ TEAMCLASS ด้วยบัญชีของคุณ'],
+    login: ['เข้าสู่ระบบ', 'ยินดีต้อนรับเข้าสู่ TEAMCLASS ด้วยบัญชีของคุณ'],
     register: ['สร้างบัญชี', 'ใช้อีเมลที่ใช้งานจริง เราจะส่งลิงก์ยืนยันให้'],
     forgot: ['ลืมรหัสผ่าน', 'กรอกอีเมลที่ใช้สมัคร เราจะส่งลิงก์ตั้งรหัสผ่านใหม่ให้'],
   };
@@ -308,10 +347,31 @@ export default function LoginPage() {
     <AuthLayout>
       {mode === 'forgot' && <BackLink onClick={() => go('login')}>กลับไปเข้าสู่ระบบ</BackLink>}
 
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="mt-1 text-sm text-gray-500">{subtitle}</p>
+      <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
+      <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
 
-      <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
+      {/* ปุ่ม Google + เส้นคั่น */}
+      {mode !== 'forgot' && (
+        <div className="mt-6">
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            disabled={loading || googleLoading}
+            className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-slate-700 font-medium text-sm py-2.5 shadow-xs transition-all cursor-pointer"
+          >
+            {googleLoading ? <Loader2 size={18} className="animate-spin text-slate-500" /> : <GoogleIcon />}
+            <span>ดำเนินการต่อด้วย Google</span>
+          </button>
+
+          <div className="relative my-5 flex items-center">
+            <div className="flex-grow border-t border-slate-200" />
+            <span className="mx-3 shrink-0 text-xs text-slate-400">หรือใช้อีเมล</span>
+            <div className="flex-grow border-t border-slate-200" />
+          </div>
+        </div>
+      )}
+
+      <form onSubmit={onSubmit} noValidate className={mode === 'forgot' ? 'mt-6 space-y-4' : 'space-y-4'}>
         {mode === 'register' && (
           <TextField
             id="name" label="ชื่อที่ใช้แสดง" icon={User} autoComplete="name"
@@ -357,13 +417,13 @@ export default function LoginPage() {
             type="button"
             onClick={handleResend}
             disabled={cooldown > 0 || loading}
-            className="w-full rounded-lg border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full rounded-xl border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {resendLabel('ส่งอีเมลยืนยันอีกครั้ง')}
           </button>
         )}
 
-        <PrimaryButton type="submit" loading={loading}>
+        <PrimaryButton type="submit" loading={loading} disabled={loading || googleLoading}>
           {mode === 'login' && 'เข้าสู่ระบบ'}
           {mode === 'register' && 'สมัครสมาชิก'}
           {mode === 'forgot' && 'ส่งลิงก์รีเซ็ตรหัสผ่าน'}

@@ -1,13 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { AuthContext } from './useAuth';
 import { supabase } from '../lib/supabaseClient';
 
-const AuthContext = createContext(null);
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth ต้องอยู่ภายใน <AuthProvider>');
-  return ctx;
-}
 
 const makeError = (code, message) => Object.assign(new Error(message || code), { code });
 
@@ -51,11 +45,9 @@ export function AuthProvider({ children }) {
         });
         if (error) throw error;
 
-        // อีเมลนี้ถูกสมัครไว้แล้ว: Supabase คืน user กลับมาแต่ identities ว่าง (กันการเดาว่ามีอีเมลในระบบ)
         if (data.user && data.user.identities?.length === 0) {
           throw makeError('already_registered');
         }
-        // ถ้าได้ session ทันที แปลว่ายังไม่เปิด Confirm email → ปิดทางไว้เพื่อบังคับยืนยันอีเมลจริง
         if (data.session) {
           await supabase.auth.signOut();
           throw makeError('confirm_disabled');
@@ -67,6 +59,19 @@ export function AuthProvider({ children }) {
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim().toLowerCase(),
           password,
+        });
+        if (error) throw error;
+      },
+
+      async signInWithGoogle() {
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo,
+            queryParams: {
+              prompt: 'select_account',
+            },
+          },
         });
         if (error) throw error;
       },
@@ -91,7 +96,7 @@ export function AuthProvider({ children }) {
       async updatePassword(newPassword) {
         const { error } = await supabase.auth.updateUser({ password: newPassword });
         if (error) throw error;
-        setIsRecovery(false); // กลับเข้าหน้าหลักด้วย session ที่ได้จากลิงก์
+        setIsRecovery(false);
       },
 
       async signOut() {

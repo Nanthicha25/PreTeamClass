@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import AuthLayout from './AuthLayout';
 import { PasswordField, Alert, PrimaryButton } from './LoginPage';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/useAuth';
 import { validatePassword, friendlyAuthError } from '../../lib/authHelpers';
 
 // แสดงเมื่อผู้ใช้เปิดลิงก์ "ลืมรหัสผ่าน" จากอีเมล
